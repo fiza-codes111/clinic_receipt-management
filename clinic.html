@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Clinic Billing and Receipt Manager</title>
+
+    <style>
+
+        body {
+            font-family: Arial;
+            background-color: white;
+            margin: 20px;
+        }
+
+        header {
+            background-color: steelblue;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: steelblue;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: steelblue;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        button:hover {
+            background-color: darkblue;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: steelblue;
+            color: white;
+        }
+
+        footer {
+            background-color: steelblue;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+
+        #receipt {
+            border: 1px solid steelblue;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        #receipt h2 {
+            text-align: center;
+        }
+
+        /* Print only the receipt */
+        @media print {
+
+            body {
+                margin: 0;
+            }
+
+            body * {
+                visibility: hidden;
+            }
+
+            #receipt, #receipt * {
+                visibility: visible;
+            }
+
+            #receipt {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 90%;
+                border: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header class="no-print">
+        <h1>Clinic Billing and Receipt Manager</h1>
+        <p>Patient Billing Management System</p>
+    </header>
+
+
+    <!-- Patient Billing Form -->
+    <div class="container no-print">
+
+        <h2>Patient Billing Form</h2>
+
+        <form id="billingForm">
+
+            Patient Name:
+            <input type="text" id="patientName"
+                   placeholder="Enter patient name" required>
+
+            Patient ID:
+            <input type="text" id="patientID"
+                   placeholder="Enter patient ID" required>
+
+            Select Service:
+            <select id="service">
+                <option value="Consultation">Consultation</option>
+                <option value="Blood Test">Blood Test</option>
+                <option value="X-Ray">X-Ray</option>
+                <option value="Follow-up">Follow-up</option>
+            </select>
+
+            Amount (₹):
+            <input type="number" id="amount"
+                   placeholder="Enter amount" min="0" step="0.01" required>
+
+            Discount (₹):
+            <input type="number" id="discount"
+                   placeholder="Enter discount" min="0" step="0.01" value="0" required>
+
+            Payment Status:
+            <select id="status">
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+            </select>
+
+            <button type="button" onclick="generateBill()">Generate Bill</button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Bill Records -->
+    <div class="container no-print">
+
+        <h2>Bill Records</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Service</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="billRecords">
+                <!-- Records will be added here using JavaScript -->
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Patient Receipt -->
+    <div class="container">
+
+        <div id="receipt">
+
+            <h2>Patient Receipt</h2>
+
+            <hr>
+
+            <p><b>Clinic Receipt</b></p>
+
+            <p>Bill Number: <span id="receiptBillNo">-</span></p>
+            <p>Date: <span id="receiptDate">-</span></p>
+
+            <p>Patient Name: <span id="receiptName">-</span></p>
+            <p>Patient ID: <span id="receiptID">-</span></p>
+            <p>Service: <span id="receiptService">-</span></p>
+
+            <p>Amount: ₹<span id="receiptAmount">0</span></p>
+            <p>Discount: ₹<span id="receiptDiscount">0</span></p>
+
+            <hr>
+
+            <h3>Total Amount: ₹<span id="receiptTotal">0</span></h3>
+
+            <p>Payment Status: <span id="receiptStatus">-</span></p>
+
+            <hr>
+
+            <p style="text-align:center;">
+                Thank You for Visiting Our Clinic!
+            </p>
+
+        </div>
+
+        <br>
+
+        <button class="no-print" onclick="printBill()">Print Bill</button>
+
+    </div>
+
+
+    <footer class="no-print">
+        <p>Thank You for Visiting Our Clinic!</p>
+    </footer>
+
+
+    <script>
+
+        // Bill counter
+        let billCounter = 1;
+
+
+        // Function to generate bill
+        function generateBill() {
+
+            // Get values from form
+            let name = document.getElementById("patientName").value;
+            let id = document.getElementById("patientID").value;
+            let service = document.getElementById("service").value;
+            let amount = Number(document.getElementById("amount").value);
+            let discount = Number(document.getElementById("discount").value);
+            let status = document.getElementById("status").value;
+
+            // Check empty fields
+            if (name == "" || id == "" || document.getElementById("amount").value == "") {
+                alert("Please fill all required fields!");
+                return;
+            }
+
+            // Check amount and discount
+            if (amount <= 0) {
+                alert("Amount must be greater than zero!");
+                return;
+            }
+
+            if (discount < 0 || discount > amount) {
+                alert("Discount cannot be greater than amount!");
+                return;
+            }
+
+            // Calculate final amount
+            let total = amount - discount;
+
+            // Generate bill number
+            let billNo = "BILL-" + billCounter;
+
+            // Get current date
+            let today = new Date().toLocaleDateString();
+
+            // Add bill to table
+            let table = document.getElementById("billRecords");
+
+            let row = table.insertRow();
+
+            row.insertCell(0).innerText = name;
+            row.insertCell(1).innerText = service;
+            row.insertCell(2).innerText = "₹" + total.toFixed(2);
+            row.insertCell(3).innerText = status;
+
+            // Update receipt
+            document.getElementById("receiptBillNo").innerText = billNo;
+            document.getElementById("receiptDate").innerText = today;
+            document.getElementById("receiptName").innerText = name;
+            document.getElementById("receiptID").innerText = id;
+            document.getElementById("receiptService").innerText = service;
+            document.getElementById("receiptAmount").innerText = amount.toFixed(2);
+            document.getElementById("receiptDiscount").innerText = discount.toFixed(2);
+            document.getElementById("receiptTotal").innerText = total.toFixed(2);
+            document.getElementById("receiptStatus").innerText = status;
+
+            // Increase bill counter
+            billCounter++;
+
+            // Reset form for next patient
+            document.getElementById("billingForm").reset();
+
+            alert("Bill generated successfully!");
+        }
+
+
+        // Function to print receipt
+        function printBill() {
+
+            if (document.getElementById("receiptName").innerText == "-") {
+                alert("Please generate a bill first!");
+                return;
+            }
+
+            window.print();
+        }
+
+    </script>
+
+</body>
+</html>
